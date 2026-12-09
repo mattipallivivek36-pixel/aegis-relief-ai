@@ -1,8 +1,11 @@
 # AEGIS-NET — Autonomous AI Emergency Supply & Relief Command
 
+[![Live Demo](https://img.shields.io/badge/Live_App-aegis--relief--ai.vercel.app-10b981?style=flat-square&logo=vercel)](https://aegis-relief-ai.vercel.app)
 [![Hackathon](https://img.shields.io/badge/PromptWars_x_NIAT--Aurora-Emergency_AI-06b6d4?style=flat-square)](#)
 [![Architecture](https://img.shields.io/badge/Multi--Agent_Mesh-5_Autonomous_Agents-10b981?style=flat-square)](#architecture-5-agent-mesh)
 [![Repo Size](https://img.shields.io/badge/Size-%3C_200_KB_(Zero_Dependencies)-38bdf8?style=flat-square)](#quick-start)
+
+> **Live Hosted Platform:** https://aegis-relief-ai.vercel.app
 
 An AI-powered emergency response and supply chain coordination platform that continuously monitors weather hazards and fleet GPS telemetry, discovers regional supplier inventory, computes hazard-aware A* safe routes, and autonomously coordinates relief deliveries across a collaborative network of specialized AI agents.
 
