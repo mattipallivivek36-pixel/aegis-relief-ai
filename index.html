@@ -48,6 +48,7 @@
         </select>
       </div>
       <div class="sim-controls">
+        <button id="btnJudgeDemo" class="ctrl-btn btn-demo-glow" title="Run automated 10-second live showcase for judges">🎬 Judge Demo</button>
         <button id="btnAutoWave" class="ctrl-btn" title="Auto-generate periodic SOS & storm escalations">🌊 Auto-SOS: OFF</button>
         <button id="btnPlayPause" class="ctrl-btn" title="Pause/Resume Simulation">
           <span id="playPauseIcon">❚❚</span> <span id="playPauseLabel">Live</span>
@@ -118,6 +119,7 @@
       <div class="map-toolbar">
         <div class="map-title">
           <span class="sector-tag">SECTOR: DELTA BAY &amp; METRO CORRIDOR</span>
+          <span id="liveWeatherPill" class="pill pill-emerald hidden">LIVE METEO</span>
           <span class="weather-ticker" id="weatherTicker">Wind 64 km/h NE • Rainfall 48 mm/hr • River +3.2m</span>
         </div>
         <div class="map-layers">
@@ -155,6 +157,9 @@
 
       <div class="map-canvas-wrap" id="mapWrap">
         <canvas id="tacticalMap"></canvas>
+
+        <!-- Tactical Event Toast Stack -->
+        <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
         <!-- Floating Mode Banner when Disrupt Mode Active -->
         <div id="hazardBanner" class="floating-banner hidden">

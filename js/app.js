@@ -17,11 +17,14 @@
     playPauseLabel: document.getElementById('playPauseLabel'),
     btnSpeed: document.getElementById('btnSpeed'),
     btnReset: document.getElementById('btnReset'),
+    btnJudgeDemo: document.getElementById('btnJudgeDemo'),
     btnAutoWave: document.getElementById('btnAutoWave'),
     btnAiConfig: document.getElementById('btnAiConfig'),
     btnNewSos: document.getElementById('btnNewSos'),
     btnToggleHazardMode: document.getElementById('btnToggleHazardMode'),
     hazardBanner: document.getElementById('hazardBanner'),
+    toastStack: document.getElementById('toastStack'),
+    liveWeatherPill: document.getElementById('liveWeatherPill'),
     weatherRegionSelect: document.getElementById('weatherRegionSelect'),
     layerWeather: document.getElementById('layerWeather'),
     layerRoutes: document.getElementById('layerRoutes'),
@@ -107,8 +110,31 @@
     chip._timer = setTimeout(() => chip.classList.remove('firing'), 700);
   }
 
+  function showToast(text, variant = 'info', durationMs = 3600) {
+    if (!dom.toastStack) return;
+    const el = document.createElement('div');
+    el.className = `tactical-toast toast-${variant}`;
+    el.textContent = text;
+    dom.toastStack.appendChild(el);
+    while (dom.toastStack.children.length > 3) {
+      dom.toastStack.firstElementChild.remove();
+    }
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, durationMs);
+  }
+
   function onAgentFire(agentName, message, busMeta) {
     pulseAgentChip(agentName);
+    if (busMeta && busMeta.protocol === 'DYNAMIC_REROUTE') {
+      showToast(`PATHFINDER: ${message}`, 'warn', 4000);
+    } else if (busMeta && busMeta.protocol === 'POD_VERIFIED') {
+      showToast(`COMMANDER: ${message}`, 'success', 3400);
+    } else if (busMeta && busMeta.protocol === 'LIVE_METEO') {
+      showToast(`SENTINEL: ${message}`, 'info', 3800);
+    }
     if (busMeta && busMeta.from && busMeta.to && AGENT_COORDS[busMeta.from] && AGENT_COORDS[busMeta.to]) {
       const [x1, y1] = AGENT_COORDS[busMeta.from];
       const [x2, y2] = AGENT_COORDS[busMeta.to];
@@ -171,6 +197,9 @@
     dom.kpiShelters.textContent = shelterCount;
     dom.kpiResponseTime.textContent = `${state.stats.avgDispatchMs.toFixed(1)}s`;
     dom.kpiWeather.textContent = state.liveWeather ? state.liveWeather.badge : state.scenario.weatherLabel;
+    if (dom.liveWeatherPill) {
+      dom.liveWeatherPill.classList.toggle('hidden', !state.liveWeather);
+    }
     dom.kpiBlockedEdges.textContent = blockedEdges;
     dom.kpiFleet.textContent = `${activeFleet} / ${state.fleet.length}`;
     dom.kpiReroutes.textContent = state.stats.reroutes;
@@ -554,6 +583,62 @@
       autoSosEnabled = !autoSosEnabled;
       dom.btnAutoWave.textContent = autoSosEnabled ? '🌊 Auto-SOS: ON' : '🌊 Auto-SOS: OFF';
       dom.btnAutoWave.classList.toggle('active-wave', autoSosEnabled);
+      showToast(
+        autoSosEnabled
+          ? 'Auto-SOS Escalation Stream enabled (periodic distress beacons).'
+          : 'Auto-SOS Escalation Stream paused.',
+        'info',
+        2600
+      );
+    });
+  }
+
+  // 1-Click Automated Judge Demo Showcase
+  let judgeDemoTimers = [];
+  if (dom.btnJudgeDemo) {
+    dom.btnJudgeDemo.addEventListener('click', () => {
+      judgeDemoTimers.forEach(t => clearTimeout(t));
+      judgeDemoTimers = [];
+
+      // Switch to Command Center if on another tab
+      const cmdTab = document.querySelector('.tab-btn[data-view="command"]');
+      if (cmdTab && !cmdTab.classList.contains('active')) cmdTab.click();
+
+      loadScenario('cyclone');
+      running = true;
+      dom.playPauseIcon.textContent = '❚❚';
+      dom.playPauseLabel.textContent = 'Live';
+
+      showToast('🎬 Demo Step 1/3: Dispatching split-order Critical Medical SOS via AI NLP...', 'info', 3000);
+      judgeDemoTimers.push(
+        setTimeout(async () => {
+          await AEGIS.executeNaturalCommand(
+            state,
+            '75 units of medical kits urgently at Harborview Shelter',
+            onAgentFire
+          );
+          renderUI();
+        }, 700)
+      );
+
+      judgeDemoTimers.push(
+        setTimeout(() => {
+          showToast('🎬 Demo Step 2/3: Simulating flash flood on West Channel Bridge — watch PATHFINDER reroute!', 'danger', 3400);
+          const openBridge = state.edges.find(e => e.id === 'E9' && !e.blocked) || state.edges.find(e => !e.blocked);
+          if (openBridge) {
+            AEGIS.toggleRoadHazard(state, openBridge.id, onAgentFire);
+            renderUI();
+          }
+        }, 3200)
+      );
+
+      judgeDemoTimers.push(
+        setTimeout(() => {
+          showToast('🎬 Demo Step 3/3: All 5 AI agents synchronized — autonomous safe-route relief active!', 'success', 4200);
+          AEGIS.triggerEscalationWave(state, onAgentFire);
+          renderUI();
+        }, 6200)
+      );
     });
   }
 

@@ -473,8 +473,14 @@ window.AEGIS = window.AEGIS || {};
         ctx.save();
         ctx.translate(veh.x, veh.y);
 
-        // Glow ring for active units
+        // Glow ring + directional heading indicator for active units
         if (veh.status === 'EN_ROUTE') {
+          const modeColor =
+            veh.mode === 'DRONE'
+              ? '#c084fc'
+              : veh.mode === 'AMPHIBIOUS'
+                ? '#22d3ee'
+                : '#34d399';
           ctx.fillStyle =
             veh.mode === 'DRONE'
               ? 'rgba(168, 85, 247, 0.25)'
@@ -484,6 +490,18 @@ window.AEGIS = window.AEGIS || {};
           ctx.beginPath();
           ctx.arc(0, 0, 16, 0, Math.PI * 2);
           ctx.fill();
+
+          // Heading nose chevron
+          ctx.save();
+          ctx.rotate(veh.heading || 0);
+          ctx.fillStyle = modeColor;
+          ctx.beginPath();
+          ctx.moveTo(19, 0);
+          ctx.lineTo(13, -4);
+          ctx.lineTo(13, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         }
 
         if (isSelected) {
@@ -515,11 +533,16 @@ window.AEGIS = window.AEGIS || {};
         ctx.textBaseline = 'middle';
         ctx.fillText(veh.icon, 0, 1);
 
-        // Callsign tag above unit
+        // Callsign tag above unit & phase tag below when en route
         if (veh.status === 'EN_ROUTE' || this.layers.labels) {
           ctx.fillStyle = veh.status === 'EN_ROUTE' ? '#f8fafc' : '#94a3b8';
           ctx.font = '700 9.5px "JetBrains Mono", monospace';
           ctx.fillText(veh.id, 0, -18);
+        }
+        if (veh.status === 'EN_ROUTE') {
+          ctx.fillStyle = veh.pickedUp ? '#34d399' : '#fbbf24';
+          ctx.font = '700 8.5px "JetBrains Mono", monospace';
+          ctx.fillText(veh.pickedUp ? 'DELIVERY' : 'PICKUP', 0, 19);
         }
 
         ctx.restore();
